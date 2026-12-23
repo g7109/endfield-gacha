@@ -21,7 +21,7 @@
 
 ## 从本地文件补齐记录
 
-本仓库基于 [bhaoo/endfield-gacha 0.8.1](https://github.com/bhaoo/endfield-gacha/tree/0.8.1) 开发。新增的导入功能支持导入离愁轩导出的抽卡记录，原版 0.8.1 可以直接读取合并后的数据。
+本仓库基于 [bhaoo/endfield-gacha 0.8.1](https://github.com/bhaoo/endfield-gacha/tree/0.8.1) 开发。新增的导入功能支持离愁轩导出的抽卡记录，原版 0.8.1 可以直接读取合并后的数据。
 
 1. 在应用中添加对应账号，先完成一次网络同步，并在设置里确认元数据已更新。
 2. 打开 **设置 → 数据导入 → 选择文件**，选择 UTF-8 编码的 `.txt` 或 `.json` 文件，大小上限为 32 MB。
