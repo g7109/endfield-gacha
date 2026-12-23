@@ -11,6 +11,9 @@ export default defineNuxtConfig({
     ],
   },
   ssr: false,
+  typescript: {
+    tsConfig: { compilerOptions: { allowImportingTsExtensions: true } },
+  },
   devServer: { host: process.env.TAURI_DEV_HOST || 'localhost' },
   vite: {
     clearScreen: false,

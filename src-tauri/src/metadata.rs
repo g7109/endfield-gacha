@@ -592,6 +592,20 @@ fn get_core_data_disk_path(module: &str) -> Result<PathBuf, String> {
     Ok(get_metadata_data_dir()?.join(format!("{}.json", module)))
 }
 
+pub(super) fn read_import_metadata() -> Result<Value, String> {
+    let mut data = Map::new();
+    for &module in CORE_DATA_MODULES {
+        let path = get_core_data_disk_path(module)?;
+        let records = fs::read(path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+            .filter(|value| value.as_array().is_some_and(|list| !list.is_empty()))
+            .ok_or_else(|| format!("本地元数据 {module} 缺失或损坏，请先在设置中更新元数据"))?;
+        data.insert(module.to_string(), records);
+    }
+    Ok(Value::Object(data))
+}
+
 fn safe_asset_disk_path(rel_path: &str) -> Result<PathBuf, String> {
     let normalized = rel_path.trim().replace('\\', "/");
     if normalized.is_empty() || normalized.starts_with('/') {
@@ -614,7 +628,7 @@ fn safe_asset_disk_path(rel_path: &str) -> Result<PathBuf, String> {
     Ok(get_metadata_assets_dir()?.join(clean))
 }
 
-fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
+pub(super) fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         if !parent.exists() {
             fs::create_dir_all(parent).map_err(|e| e.to_string())?;
@@ -628,14 +642,10 @@ fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
         .unwrap_or("file");
     let tmp_path = path.with_file_name(format!(".{}.tmp.{}.{}", file_name, std::process::id(), seq));
 
-    fs::write(&tmp_path, bytes).map_err(|e| format!("写入临时文件失败: {}", e))?;
-
-    if let Err(first_err) = fs::rename(&tmp_path, path) {
-        let _ = fs::remove_file(path);
-        if let Err(second_err) = fs::rename(&tmp_path, path) {
-            let _ = fs::remove_file(&tmp_path);
-            return Err(format!("原子替换文件失败: {} ({})", second_err, first_err));
-        }
+    // 替换失败时只清理临时文件，绝不能先删除目标再重试。
+    if let Err(err) = fs::write(&tmp_path, bytes).and_then(|_| fs::rename(&tmp_path, path)) {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(format!("原子写入文件失败: {}", err));
     }
 
     Ok(())

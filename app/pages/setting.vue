@@ -175,6 +175,8 @@
       </div>
     </UCard>
 
+    <ImportRecords :disabled="isSyncingAllWebDav || isOpeningRestore || isRestoringWebDav || isExporting" />
+
     <UCard>
       <template #header>
         <div class="flex items-center gap-2">

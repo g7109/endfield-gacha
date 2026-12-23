@@ -14,6 +14,7 @@ import {
 export const useGachaSync = () => {
   const toast = useToast();
   const isSyncing = useState("gacha-is-syncing", () => false);
+  const importing = useState("gacha-importing", () => false);
   const { isWindows, detect: detectPlatform } = usePlatform();
   const { addUser } = useUserStore();
   const { scheduleAutoSync } = useWebDav();
@@ -172,7 +173,7 @@ export const useGachaSync = () => {
     uid: string,
     options?: { full?: boolean },
   ) => {
-    if (isSyncing.value) return;
+    if (isSyncing.value || importing.value) return;
     const actionLabel = options?.full ? "全量同步" : "同步";
     activeSyncActionLabel.value = actionLabel;
     if (!uid || uid === "none") {
@@ -231,6 +232,7 @@ export const useGachaSync = () => {
     }
     const systemSyncUid = isSystemUid(uid) ? uid : logSystemUid;
 
+    if (importing.value || isSyncing.value) return;
     isSyncing.value = true;
     syncProgress.value = { type: "char", poolName: "", page: 0 };
     showToast(

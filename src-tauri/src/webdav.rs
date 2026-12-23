@@ -340,6 +340,7 @@ fn load_local_record_value(user_key: &str) -> Result<Value, String> {
 }
 
 fn write_bundle_to_local_record(user_key: &str, bundle: &AccountBundle) -> Result<(), String> {
+    let _guard = crate::lock_record_write()?;
     let path = get_record_path(user_key)?;
     let json = serde_json::to_string_pretty(bundle).map_err(|e| e.to_string())?;
     fs::write(path, json).map_err(|e| e.to_string())

@@ -8,12 +8,19 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, Windo
 
 mod metadata;
 mod proxy;
+mod record_import;
 mod webdav;
 
 #[cfg(target_os = "linux")]
 const APP_IDENTIFIER: &str = "com.bhao.endfieldgacha";
 
 static USERDATA_DIR: OnceLock<PathBuf> = OnceLock::new();
+
+// 导入提交时，检查预览版本和替换文件之间不能穿插同步写入。
+fn lock_record_write() -> Result<std::sync::MutexGuard<'static, ()>, String> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().map_err(|_| "记录写入异常，请重启应用后重试".into())
+}
 
 pub(crate) fn get_userdata_dir() -> Result<PathBuf, String> {
     if let Some(dir) = USERDATA_DIR.get() {
@@ -637,6 +644,7 @@ fn read_config() -> Result<serde_json::Value, String> {
 
 #[command]
 fn init_user_record(uid: String) -> Result<String, String> {
+    let _guard = lock_record_write()?;
     if uid.trim().is_empty() {
         return Err("UID cannot be empty".into());
     }
@@ -659,6 +667,7 @@ fn init_user_record(uid: String) -> Result<String, String> {
 
 #[command]
 fn save_char_records(uid: String, data: serde_json::Value) -> Result<String, String> {
+    let _guard = lock_record_write()?;
     if uid.trim().is_empty() {
         return Err("UID cannot be empty".into());
     }
@@ -690,6 +699,7 @@ fn read_char_records(uid: String) -> Result<serde_json::Value, String> {
 
 #[command]
 fn save_weapon_records(uid: String, data: serde_json::Value) -> Result<String, String> {
+    let _guard = lock_record_write()?;
     if uid.trim().is_empty() {
         return Err("UID cannot be empty".into());
     }
@@ -709,6 +719,7 @@ fn save_weapon_records(uid: String, data: serde_json::Value) -> Result<String, S
 
 #[command]
 fn read_char_max_seqid(uid: String) -> Result<String, String> {
+    let _guard = lock_record_write()?;
     if uid.trim().is_empty() {
         return Err("UID cannot be empty".into());
     }
@@ -741,6 +752,7 @@ fn read_char_max_seqid(uid: String) -> Result<String, String> {
 
 #[command]
 fn read_weapon_max_seqid(uid: String) -> Result<String, String> {
+    let _guard = lock_record_write()?;
     if uid.trim().is_empty() {
         return Err("UID cannot be empty".into());
     }
@@ -895,6 +907,7 @@ fn read_rerun_records(uid: String) -> Result<serde_json::Value, String> {
 
 #[command]
 fn save_rerun_records(uid: String, data: serde_json::Value) -> Result<String, String> {
+    let _guard = lock_record_write()?;
     if uid.trim().is_empty() {
         return Err("UID cannot be empty".into());
     }
@@ -945,6 +958,8 @@ pub fn run() {
             save_config,
             read_config,
             init_user_record,
+            record_import::read_import_context,
+            record_import::apply_record_import,
             save_char_records,
             read_char_records,
             read_char_max_seqid,

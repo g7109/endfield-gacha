@@ -19,6 +19,34 @@
 
 ---
 
+## 从本地文件补齐记录
+
+本仓库基于 [bhaoo/endfield-gacha 0.8.1](https://github.com/bhaoo/endfield-gacha/tree/0.8.1) 开发。新增的导入功能在本仓库的构建中提供，原版 0.8.1 可以直接读取合并后的数据。
+
+1. 在应用中添加对应账号，先完成一次网络同步，并在设置里确认元数据已更新。
+2. 打开 **设置 → 数据导入 → 选择文件**，选择 UTF-8 编码的 `.txt` 或 `.json` 文件，大小上限为 32 MB。
+3. 核对匹配到的昵称、区服、游戏 UID，以及干员和武器各自的新增、重复条数。确认后只更新该账号。如果当前显示的是其他账号，切换到目标账号即可查看。
+
+支持包含 `code: 0`、`data.uid`（游戏角色 ID）、`data.server`、`data.serverId` 和 `data.list` 的完整 JSON 导出。国际服使用 `international`，国服使用 `cn`。每条记录包含 `seqId`、`gachaTs`（秒或毫秒）、`poolName`、`rarity`，干员另需 `charName` 和 `isFree`，武器另需 `weaponName`。应用通过本地元数据还原物品和卡池 ID。文件未提供首次获得标记时，新增记录不显示「新」。
+
+- 干员和武器分别按序号去重，保留网络记录原有的毫秒时间、首次获得标记等字段。同秒抽到相同物品但序号不同的记录都会保留。重复导入同一文件不会增加抽数。
+- 账号无法唯一匹配、序号相同但抽取结果冲突、元数据无法识别或预览后原记录发生变化时，整次导入停止。请核对文件并重新预览。
+- 确认后，程序先将原记录备份到 `userData/gachaData/<账号键>.json.bak`，再一次写入两类记录。备份只保留最近一次实际导入前的版本。需要回退时，退出程序，另存当前记录，再把对应备份复制为同名的 `.json` 文件。
+- 导入在本地完成，不会直接发起 WebDAV 同步。后续同步会按现有设置处理合并后的记录。请勿向 GitHub 提交真实导出文件、`userData` 或登录凭据。
+
+### 运行与验证
+
+使用 Node.js 24、pnpm 10 和 Rust stable，并安装所在平台的 Tauri 2 构建依赖。在仓库根目录执行以下命令。
+
+```shell
+pnpm install --frozen-lockfile
+pnpm test
+cargo test --manifest-path src-tauri/Cargo.toml --lib record_import::tests
+pnpm exec tauri dev
+```
+
+运行 `pnpm exec tauri build --no-bundle` 可生成便携程序。Windows 用户也可在 [Actions](https://github.com/g7109/endfield-gacha/actions/workflows/import-check.yml) 打开成功的构建，从 Artifacts 下载 `Endfield-Gacha-Windows-Portable`。请先退出旧程序，将解压出的 EXE 放在原 `userData` 文件夹旁，即可继续使用已有账号。
+
 ## 功能特性
 
 ### 账号与服务器
@@ -119,7 +147,7 @@
   </table>
 </div>
 
-## 下载与安装
+## 上游原版下载与安装
 
 本工具支持 **Windows / macOS / Linux**
 

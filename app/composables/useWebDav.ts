@@ -32,6 +32,7 @@ export const useWebDav = () => {
   const toast = useToast();
   const { currentUser, getUserKey, userList, webdavConfig, saveConfig, loadConfig } = useUserStore();
   const isBatchSyncing = useState<boolean>("webdav-batch-syncing", () => false);
+  const importing = useState("gacha-importing", () => false);
 
   const isConfigured = computed(() => {
     const config = webdavConfig.value;
@@ -98,6 +99,7 @@ export const useWebDav = () => {
 
     let task: Promise<WebDavSyncResult>;
     task = (async () => {
+      if (importing.value) throw new Error("正在导入抽卡记录，请稍后同步。");
       await persistConfig();
 
       const result = await invoke<WebDavSyncResult>("webdav_sync_account", {
@@ -264,6 +266,7 @@ export const useWebDav = () => {
   };
 
   const restoreAccounts = async (keys: string[]) => {
+    if (importing.value) throw new Error("正在导入抽卡记录，请稍后恢复。");
     if (!Array.isArray(keys) || keys.length <= 0) {
       throw new Error("请至少选择一个远端账号");
     }
@@ -323,6 +326,7 @@ export const useWebDav = () => {
     scheduleAutoSync,
     cancelAutoSync,
     isBatchSyncing,
+    isAccountSyncing: (key: string) => activeSyncTasks.has(key),
     getSyncableAccountKeys,
   };
 };
