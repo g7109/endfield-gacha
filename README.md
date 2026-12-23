@@ -10,14 +10,20 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/github/v/release/bhaoo/endfield-gacha?style=flat-square&label=Release&color=%23383838&labelColor=%23fffa00" />
-    <img src="https://img.shields.io/github/downloads/bhaoo/endfield-gacha/total?style=flat-square&label=Downloads&color=%23383838&labelColor=%23fffa00" />
-    <img src="https://img.shields.io/github/last-commit/bhaoo/endfield-gacha/master?style=flat-square&color=%23383838&labelColor=%23fffa00" />
-    <img src="https://img.shields.io/github/license/bhaoo/endfield-gacha?style=flat-square&color=%23383838&labelColor=%23fffa00" />
+    <img src="https://img.shields.io/github/v/release/g7109/endfield-gacha?style=flat-square&label=Release&color=%23383838&labelColor=%23fffa00" />
+    <img src="https://img.shields.io/github/downloads/g7109/endfield-gacha/total?style=flat-square&label=Downloads&color=%23383838&labelColor=%23fffa00" />
+    <img src="https://img.shields.io/github/last-commit/g7109/endfield-gacha/main?style=flat-square&color=%23383838&labelColor=%23fffa00" />
+    <img src="https://img.shields.io/github/license/g7109/endfield-gacha?style=flat-square&color=%23383838&labelColor=%23fffa00" />
   </p>
 </div>
 
 ---
+
+## 下载 Windows 便携版
+
+**[直接下载 EXE](https://github.com/g7109/endfield-gacha/releases/latest/download/Endfield.Gacha_Import_x64.exe)** · [下载 ZIP](https://github.com/g7109/endfield-gacha/releases/latest/download/Endfield.Gacha_Import_x64.zip) · [查看所有版本](https://github.com/g7109/endfield-gacha/releases)
+
+两种下载包含相同的 Windows x64 程序，任选其一。使用 ZIP 时请先解压。已有账号的用户请退出旧程序，把新版 EXE 放到原 `userData` 文件夹旁再启动。保留该文件夹即可继续使用原有记录。
 
 ## 从本地文件补齐记录
 
@@ -39,7 +45,7 @@ cargo test --manifest-path src-tauri/Cargo.toml --lib record_import::tests
 pnpm exec tauri dev
 ```
 
-运行 `pnpm exec tauri build --no-bundle` 可生成便携程序。Windows 用户也可在 [Actions](https://github.com/g7109/endfield-gacha/actions/workflows/import-check.yml) 打开成功的构建，从 Artifacts 下载 `Endfield-Gacha-Windows-Portable`。请先退出旧程序，将解压出的 EXE 放在原 `userData` 文件夹旁，即可继续使用已有账号。
+运行 `pnpm exec tauri build --no-bundle` 可生成便携程序。维护者推送与项目版本一致的 `vX.Y.Z` 标签后，GitHub Actions 会运行测试、构建 Windows 便携版，并将 EXE、ZIP 和 SHA-256 校验文件发布到本仓库的 Releases。
 
 ## 功能特性
 

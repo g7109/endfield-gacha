@@ -2,6 +2,8 @@ name: Import checks and Windows portable
 on:
   push:
     branches: [main]
+    tags: ['v*.*.*']
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 permissions:
@@ -17,6 +19,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Check release version
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+          $tauri = (Get-Content -Raw src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -cne "v$version" -or $version -ne $tauri) {
+            throw "Release tag and application versions must match"
+          }
       - uses: pnpm/action-setup@v4
         with:
           version: 10
@@ -31,5 +42,42 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Endfield-Gacha-Windows-Portable
-          path: src-tauri/target/release/*.exe
+          path: src-tauri/target/release/Endfield_Gacha.exe
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Endfield-Gacha-Windows-Portable
+      - name: Package Windows x64 portable
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s Endfield_Gacha.exe
+          mv Endfield_Gacha.exe Endfield.Gacha_Import_x64.exe
+          zip -j Endfield.Gacha_Import_x64.zip Endfield.Gacha_Import_x64.exe
+          sha256sum Endfield.Gacha_Import_x64.exe Endfield.Gacha_Import_x64.zip > SHA256SUMS.txt
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          ## Windows x64 便携版
+
+          支持通过「设置 → 数据导入」导入离愁轩导出的 TXT 或 JSON 记录。程序按游戏 UID 和区服匹配账号，预览后只补入缺失的干员和武器记录，并在写入前备份已有记录。
+
+          - 下载下方的 **Endfield.Gacha_Import_x64.exe** 即可运行。也可以下载同名 ZIP 后解压，两者包含相同的程序。
+          - 从旧版升级时，请先退出应用，将新版 EXE 放在原来的 `userData` 文件夹旁，保留原有数据目录。
+          - `SHA256SUMS.txt` 用于校验下载文件。GitHub 自动生成的 Source code 压缩包只含源码。
+          NOTES
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --latest --title "Endfield Gacha $GITHUB_REF_NAME · 文件导入版" \
+            --notes-file notes.md Endfield.Gacha_Import_x64.exe Endfield.Gacha_Import_x64.zip SHA256SUMS.txt

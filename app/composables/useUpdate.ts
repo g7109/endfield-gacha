@@ -57,7 +57,7 @@ export const useUpdate = () => {
 
       latestVersion.value = normalizeVersion(json.tag_name || "");
       latestReleaseUrl.value =
-        json.html_url || "https://github.com/bhaoo/endfield-gacha/releases/latest";
+        json.html_url || "https://github.com/g7109/endfield-gacha/releases/latest";
 
       if (!latestVersion.value) throw new Error("未解析到最新版本号");
 

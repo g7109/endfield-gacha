@@ -9,7 +9,7 @@ use tauri::command;
 const DEFAULT_TEST_URL: &str =
     "https://raw.githubusercontent.com/bhaoo/ArkMetaData/refs/heads/main/manifest.json";
 const GITHUB_LATEST_RELEASE_URL: &str =
-    "https://api.github.com/repos/bhaoo/endfield-gacha/releases/latest";
+    "https://api.github.com/repos/g7109/endfield-gacha/releases/latest";
 const UPDATE_USER_AGENT: &str =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.6422.112 Safari/537.36";
 

@@ -36,11 +36,11 @@
 
         <div class="flex flex-wrap gap-2">
           <UButton icon="i-lucide-github" color="neutral" variant="outline"
-            @click="open('https://github.com/bhaoo/endfield-gacha')">
+            @click="open('https://github.com/g7109/endfield-gacha')">
             GitHub
           </UButton>
           <UButton icon="i-lucide-tag" color="neutral" variant="outline"
-            @click="open('https://github.com/bhaoo/endfield-gacha/releases')">
+            @click="open('https://github.com/g7109/endfield-gacha/releases')">
             Releases
           </UButton>
         </div>
@@ -224,7 +224,10 @@
 
         <div class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
           <p>
-            项目地址：
+            <ULink class="text-primary" @click="open('https://github.com/g7109/endfield-gacha')">
+              文件导入版
+            </ULink>
+            · 上游项目
             <ULink class="text-primary" @click="open('https://github.com/bhaoo/endfield-gacha')">
               https://github.com/bhaoo/endfield-gacha
             </ULink>
@@ -236,11 +239,11 @@
 
         <div class="flex flex-wrap gap-2">
           <UButton icon="i-lucide-scale" color="neutral" variant="outline"
-            @click="open('https://github.com/bhaoo/endfield-gacha/blob/master/LICENSE')">
+            @click="open('https://github.com/g7109/endfield-gacha/blob/main/LICENSE')">
             查看开源协议
           </UButton>
           <UButton icon="i-lucide-bug" color="neutral" variant="outline"
-            @click="open('https://github.com/bhaoo/endfield-gacha/issues')">
+            @click="open('https://github.com/g7109/endfield-gacha/issues')">
             反馈问题 / 建议
           </UButton>
         </div>
