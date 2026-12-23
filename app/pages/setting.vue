@@ -334,13 +334,12 @@ const toast = useToast();
 const { updateState, latestVersion, latestReleaseUrl, updateError, checkForUpdate, updateAvailable } = useUpdate();
 const { setUpdateSeenVersion, webdavConfig } = useUserStore();
 const { canExport, currentUserLabel: exportUserLabel, isExporting, exportCurrentUserExcel } = useExcelExport();
-const { normalizeConfig, persistConfig, testConnection, syncAllAccounts, listRestoreAccounts, restoreAccounts, getSyncableAccountKeys, isBatchSyncing } = useWebDav();
+const { normalizeConfig, persistConfig, testConnection, syncAllAccounts, listRestoreAccounts, restoreAccounts, getSyncableAccountKeys, isBatchSyncing, isRestoringWebDav } = useWebDav();
 
 const isSavingWebDav = ref(false);
 const isTestingWebDav = ref(false);
 const isOpeningRestore = ref(false);
 const isRestoreModalOpen = ref(false);
-const isRestoringWebDav = ref(false);
 const remoteAccounts = ref<WebDavRestoreAccount[]>([]);
 const selectedRestoreKeys = ref<string[]>([]);
 
@@ -533,7 +532,6 @@ const onOpenRestoreModal = async () => {
 };
 
 const onRestoreSelectedAccounts = async () => {
-  isRestoringWebDav.value = true;
   try {
     await restoreAccounts(selectedRestoreKeys.value);
     isRestoreModalOpen.value = false;
@@ -544,8 +542,6 @@ const onRestoreSelectedAccounts = async () => {
       description: getErrorMessage(error, "从 WebDAV 恢复账号失败"),
       color: "error",
     });
-  } finally {
-    isRestoringWebDav.value = false;
   }
 };
 

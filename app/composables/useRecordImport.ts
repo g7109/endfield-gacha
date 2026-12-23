@@ -25,7 +25,7 @@ async function invokeImport<T>(command: string, args: Record<string, unknown>): 
 export const useRecordImport = () => {
   const { userList, getUserKey } = useUserStore();
   const { isSyncing } = useGachaSync();
-  const { isBatchSyncing, isAccountSyncing } = useWebDav();
+  const { isBatchSyncing, isAccountSyncing, isRestoringWebDav } = useWebDav();
   const importing = useState("gacha-importing", () => false);
   const plans = new WeakMap<ImportPreview, {
     file: ReturnType<typeof parseRecordFile>;
@@ -34,7 +34,8 @@ export const useRecordImport = () => {
   }>();
 
   function checkAvailable(key: string) {
-    if (importing.value || isSyncing.value || isBatchSyncing.value || isAccountSyncing(key)) {
+    if (importing.value || isSyncing.value || isRestoringWebDav.value ||
+        isBatchSyncing.value || isAccountSyncing(key)) {
       throw new Error("正在同步或写入记录，请稍后重新导入。");
     }
   }

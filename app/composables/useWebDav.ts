@@ -32,6 +32,7 @@ export const useWebDav = () => {
   const toast = useToast();
   const { currentUser, getUserKey, userList, webdavConfig, saveConfig, loadConfig } = useUserStore();
   const isBatchSyncing = useState<boolean>("webdav-batch-syncing", () => false);
+  const isRestoringWebDav = useState("webdav-restoring", () => false);
   const importing = useState("gacha-importing", () => false);
 
   const isConfigured = computed(() => {
@@ -267,21 +268,26 @@ export const useWebDav = () => {
 
   const restoreAccounts = async (keys: string[]) => {
     if (importing.value) throw new Error("正在导入抽卡记录，请稍后恢复。");
+    if (isRestoringWebDav.value) throw new Error("正在恢复账号，请勿重复操作。");
     if (!Array.isArray(keys) || keys.length <= 0) {
       throw new Error("请至少选择一个远端账号");
     }
-    await persistConfig();
-    const result = await invoke<WebDavRestoreResult>("webdav_restore_accounts", {
-      keys,
-    });
-    await loadConfig();
-    emitLocalChanged(result.restored);
-    toast.add({
-      title: "恢复成功",
-      description: `已恢复 ${result.restored.length} 个账号。`,
-      color: "success",
-    });
-    return result;
+    // 恢复期间即使用户离开设置页，也不允许交叉写入本地记录。
+    isRestoringWebDav.value = true;
+    try {
+      await persistConfig();
+      const result = await invoke<WebDavRestoreResult>("webdav_restore_accounts", { keys });
+      await loadConfig();
+      emitLocalChanged(result.restored);
+      toast.add({
+        title: "恢复成功",
+        description: `已恢复 ${result.restored.length} 个账号。`,
+        color: "success",
+      });
+      return result;
+    } finally {
+      isRestoringWebDav.value = false;
+    }
   };
 
   const scheduleAutoSync = (accountKey: string, reason = "本地记录已更新") => {
@@ -326,6 +332,7 @@ export const useWebDav = () => {
     scheduleAutoSync,
     cancelAutoSync,
     isBatchSyncing,
+    isRestoringWebDav,
     isAccountSyncing: (key: string) => activeSyncTasks.has(key),
     getSyncableAccountKeys,
   };
