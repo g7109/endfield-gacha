@@ -279,8 +279,6 @@ WebDAV 适用于多设备之间同步寻访记录。**同步内容不包含账�
 
 ## 最后
 
-如有建议或者问题，可以在 Issue 提出，也可以前往 [QQ 群](https://qm.qq.com/q/2TGyCGZoXS) 交流哦~
-
 感谢 [@RoLingG](https://github.com/RoLingG)、[@YueerMoe](https://github.com/YueerMoe) 帮助完善后端相关数据。
 
 Copyright &copy; 2026 [Bhao](https://dwd.moe/), under MIT License.
